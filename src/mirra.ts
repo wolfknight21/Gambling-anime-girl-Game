@@ -1,6 +1,8 @@
-// Mirra en 3D, construida en código con three.js: figuras básicas, sombreado tipo anime (toon)
-// y una cara dibujada en un canvas que se redibuja con cada expresión.
+// Mirra en 3D con three.js. Carga el modelo hecho en Blender (public/mirra.glb, generado por
+// blender/mirra.py). Mientras carga, o si falla, muestra una versión hecha con figuras básicas.
+// La cara es un canvas que se redibuja con cada expresión.
 import * as T from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Face } from './core';
 
 export function createMirra(stage: HTMLElement, cv: HTMLCanvasElement) {
@@ -10,8 +12,9 @@ scene.add(new T.AmbientLight(0xffd6ea,.34*Math.PI));const key=new T.DirectionalL
 const rim=new T.DirectionalLight(0xff5fa8,.6*Math.PI);rim.position.set(-3,2,-3);scene.add(rim);
 const gd=new Uint8Array([120,120,120,255,190,190,190,255,235,235,235,255]),grad=new T.DataTexture(gd,3,1,T.RGBAFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
 const toon=(c,o={})=>new T.MeshToonMaterial(Object.assign({color:c,gradientMap:grad},o));
-const M={skin:new T.MeshBasicMaterial({color:0xffe1d8}),hair:toon(0xff7fbf,{side:T.DoubleSide}),hairD:toon(0xe0609f,{side:T.DoubleSide}),hairL:toon(0xffb3d9,{side:T.DoubleSide}),
- dress:toon(0x2b1a33,{side:T.DoubleSide}),dress2:toon(0x3d2647),white:toon(0xf4eef6,{side:T.DoubleSide}),red:toon(0xd8283f),gold:toon(0xf2b630,{emissive:0x3a2600}),horn:toon(0x5a4470,{emissive:0x140a1c})};
+const gh=new Uint8Array([105,105,105,255,175,175,175,255,240,240,240,255]),gradH=new T.DataTexture(gh,3,1,T.RGBAFormat);gradH.minFilter=gradH.magFilter=T.NearestFilter;gradH.needsUpdate=true;
+const M={skin:new T.MeshBasicMaterial({color:0xffe1d8}),hair:toon(0xa070dc,{side:T.DoubleSide,gradientMap:gradH}),hairD:toon(0x7c4fb8,{side:T.DoubleSide,gradientMap:gradH}),hairL:toon(0xcfb2f2,{side:T.DoubleSide,gradientMap:gradH}),
+ dress:toon(0x2b1a33,{side:T.DoubleSide}),dress2:toon(0x3d2647),white:toon(0xf4eef6,{side:T.DoubleSide}),blouse:toon(0x9d97a8,{side:T.DoubleSide}),red:toon(0xd8283f),gold:toon(0xf2b630,{emissive:0x3a2600}),horn:toon(0x5a4470,{emissive:0x140a1c})};
 const ol=new T.MeshBasicMaterial({color:0x1a0a1c,side:T.BackSide});
 function mesh(g:any,m:any,parent:any,pos?:[number,number,number]|null,rot?:[number,number,number]|null,sc?:[number,number,number]|null,outline=true){const o=new T.Mesh(g,m);if(pos)o.position.set(...pos);if(rot)o.rotation.set(...rot);if(sc)o.scale.set(...sc);
  if(outline){const l=new T.Mesh(g,ol);l.scale.setScalar(1.04);o.add(l)}parent.add(o);return o}
@@ -24,9 +27,9 @@ function taper(pts:any[],r0:number,r1:number,seg=24,rad=10,flat=1){
 function strand(parent:any,pts:any[],r0:number,r1:number,m:any,flat=1){const o=new T.Mesh(taper(pts,r0,r1,24,10,flat),m);const l=new T.Mesh(taper(pts,r0*1.25+.012,r1*1.25+.012,24,10,flat),ol);o.add(l);parent.add(o);return o}
 const lathe=(pts:number[][],seg=48,ps=0,pl=Math.PI*2)=>new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),seg,ps,pl);
 
-const root=new T.Group();scene.add(root);
+let root:any=new T.Group();scene.add(root);
 // cuerpo
-const body=new T.Group();root.add(body);
+let body:any=new T.Group();root.add(body);
 mesh(lathe([[.0,1.02],[.3,1.02],[.6,.92],[.68,.78],[.64,.5],[.5,.15],[.44,0],[.5,-.12],[.75,-.5],[1.05,-1.1],[1.3,-1.7]]),M.dress,body);
 mesh(lathe([[.452,.06],[.452,-.08]]),M.gold,body,null,null,null,false);
 mesh(new T.TorusGeometry(.09,.025,8,24),M.gold,body,[0,.36,.6],[-.15,0,0],null,false);mesh(new T.SphereGeometry(.05,12,8),M.red,body,[0,.36,.6],null,null,false);
@@ -40,12 +43,12 @@ function arm(side){const g=new T.Group();g.position.set(side*.66,.86,0);body.add
  mesh(lathe([[.0,.05],[.17,.02],[.2,-.2],[.15,-.55],[.14,-.8],[.19,-.95],[.0,-.95]],24),M.dress,g);
  mesh(lathe([[.15,-.85],[.2,-.98]],24),M.white,g,null,null,null,false);
  mesh(new T.SphereGeometry(.12,16,12),M.skin,g,[0,-1.06,0],null,[1,1.15,.8]);return g}
-const armL=arm(-1),armR=arm(1);armL.rotation.z=-.15;armL.rotation.x=-.1;
+let armL:any=arm(-1),armR:any=arm(1);armL.rotation.z=-.15;armL.rotation.x=-.1;
 const glass=new T.Group();glass.position.set(0,-1.2,.06);armR.add(glass);
 mesh(new T.CylinderGeometry(.15,.11,.3,20,1,true),new T.MeshToonMaterial({color:0xffffff,transparent:true,opacity:.45,gradientMap:grad,side:T.DoubleSide}),glass,null,null,null,false);
 const liquid=mesh(new T.CylinderGeometry(.135,.11,.2,20),toon(0xff5fa8,{emissive:0x661033}),glass,[0,-.04,0],null,null,false);
 // cabeza
-const head=new T.Group();head.position.set(0,2.05,0);root.add(head);
+let head:any=new T.Group();head.position.set(0,2.05,0);root.add(head);
 mesh(new T.SphereGeometry(1,48,32),M.skin,head,null,null,[1,1,.96]);
 const fc=document.createElement('canvas');fc.width=768;fc.height=512;const fx=fc.getContext('2d')!,ftex=new T.CanvasTexture(fc);ftex.colorSpace=T.SRGBColorSpace;
 const face=new T.Mesh(new T.SphereGeometry(1.006,48,24,Math.PI/2-.9,1.8,Math.PI/2-.6,1.2),new T.MeshBasicMaterial({map:ftex,transparent:true}));face.scale.z=.96;head.add(face);
@@ -55,7 +58,7 @@ mesh(new T.SphereGeometry(1.045,48,24,0,Math.PI*2,0,1.0),M.hair,head,[0,.12,.05]
 [-.78,-.52,-.26,0,.26,.52,.78].forEach((x,i)=>{const tipY=.22+Math.abs(x)*.12-(i%2)*.1,s=Math.sqrt(Math.max(0,1-x*x*.8));
  strand(head,[V(x*.6,1.0,.25),V(x*.85,.85,.75*s+.1),V(x*.95,tipY+.18,.98*s+.02),V(x*.98,tipY,.97*s)],.17,.02,i===3?M.hairL:M.hair,.55)});
 // mechones largos
-const hairG=new T.Group();head.add(hairG);const locks:any[]=[];
+const hairG=new T.Group();head.add(hairG);let locks:any[]=[];
 for(let i=0;i<22;i++){const a=Math.PI*(.28+1.44*i/21),sx=Math.cos(a),sz=Math.sin(a)*-1,len=2.9+Math.sin(i*1.7)*.25;
  if(sz>.35)continue;
  const s=strand(hairG,[V(sx*.7,.75,sz*.7),V(sx*1.08,.1,sz*1.08),V(sx*1.15,-.7,sz*1.12-.05),V(sx*1.2,-1.6,sz*1.1-.1),V(sx*1.15,-len,sz*1.0-.15)],.3,.04,i%3?M.hair:M.hairD,.6);
@@ -68,8 +71,8 @@ strand(head,[V(0,1.05,.1),V(.05,1.35,.15),V(.3,1.5,.0),V(.4,1.3,-.1)],.06,.01,M.
 let F:Face={eyes:'open',mouth:'smile',blush:.35,green:0},blink=0;
 function ell(x:number,y:number,rx:number,ry:number,c:any){fx.fillStyle=c;fx.beginPath();fx.ellipse(x,y,rx,ry,0,0,Math.PI*2);fx.fill()}
 function line(c:string,w:number,f:()=>void){fx.strokeStyle=c;fx.lineWidth=w;fx.lineCap='round';fx.lineJoin='round';fx.beginPath();f();fx.stroke()}
-function iris(x:number,y:number,rx:number,ry:number){const g=fx.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,'#8a4a08');g.addColorStop(.45,'#e59b17');g.addColorStop(1,'#ffe27a');ell(x,y,rx,ry,g);
- line('#5a2a04',4,()=>fx.ellipse(x,y,rx,ry,0,0,Math.PI*2))}
+function iris(x:number,y:number,rx:number,ry:number){const g=fx.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,'#5a0a22');g.addColorStop(.45,'#d0284e');g.addColorStop(1,'#ff9fb6');ell(x,y,rx,ry,g);
+ line('#3a0614',4,()=>fx.ellipse(x,y,rx,ry,0,0,Math.PI*2))}
 function drawFace(){
  fx.clearRect(0,0,768,512);const E=[262,506],ey=262,ink='#2a1230',eyes=blink&&F.eyes==='open'?'closed':F.eyes;
  if(F.green){fx.globalAlpha=F.green!;ell(384,330,240,120,'#8fd17a');fx.globalAlpha=1}
@@ -123,6 +126,38 @@ function frame(now:number){
  R.render(scene,cam);requestAnimationFrame(frame);
 }
 drawFace();requestAnimationFrame(frame);
+
+// ---------- modelo de Blender ----------
+// Cabello púrpura con puntas más claras: color por vértice según la altura
+const HAIR:Record<string,number>={hair:0xa070dc,hairD:0x7c4fb8,hairL:0xcfb2f2},TIP=new T.Color(0xf3e6ff);
+const hairMats:Record<number,any>={};
+function tipColors(o:any,base:number){
+ const g=o.geometry,p=g.attributes.position,c=new Float32Array(p.count*3),b=new T.Color(base),k=new T.Color();
+ for(let i=0;i<p.count;i++){const t=Math.min(1,Math.max(0,(-.6-p.getY(i))/2.4))**1.6;k.copy(b).lerp(TIP,t);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}
+ g.setAttribute('color',new T.BufferAttribute(c,3));
+ o.material=hairMats[0]??=toon(0xffffff,{side:T.DoubleSide,gradientMap:gradH,vertexColors:true});
+}
+// Contorno anime: copia de cada malla vista por dentro y empujada a lo largo de sus normales
+const olMat=new T.MeshBasicMaterial({color:0x1a0a1c,side:T.BackSide});
+olMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed = position + normal * 0.014;')};
+new GLTFLoader().load(new URL(import.meta.env.VITE_MODEL||'./mirra.glb',document.baseURI).href,g=>{
+ const m=g.scene;
+ const meshes:any[]=[];m.traverse((o:any)=>{if(o.isMesh)meshes.push(o)});
+ meshes.forEach((o:any)=>{
+  const name=(o.material?.name||'').replace(/\.\d+$/,'');
+  o.material=(M as any)[name]||M.dress;
+  if(name.startsWith('hair'))tipColors(o,HAIR[name]);
+  if(name!=='skin'||!/Head/.test(o.name)){const l=new T.Mesh(o.geometry,olMat);o.add(l)}
+ });
+ const H=m.getObjectByName('Head'),A=m.getObjectByName('ArmR'),AL=m.getObjectByName('ArmL'),Lk=m.getObjectByName('Locks');
+ if(!H||!A||!AL||!Lk)return;
+ face.removeFromParent();H.add(face);
+ glass.removeFromParent();glass.position.set(0,-1.2,.06);A.add(glass);
+ scene.remove(root);root=new T.Group();root.add(m);scene.add(root);
+ H.scale.setScalar(.86);H.position.y-=.12;
+ body=m;head=H;armR=A;armL=AL;armL.rotation.set(-.1,0,-.15);
+ locks=Lk.children.map((s:any,i:number)=>{s.userData.ph=i*.7;return s});
+},undefined,e=>console.warn('No se pudo cargar mirra.glb, uso el modelo básico',e));
 return {
   mood(m: Face, name: string) { F = m; if (name !== mood) { mood = name; moodT = (performance.now() - t0) / 1000; } drawFace(); },
   drink() { drinkT = (performance.now() - t0) / 1000; },

@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><h1>Brindis Maldito</h1><p>Ruleta de shots contra Mirra · <span id="rec"></span></p></header>
-<nav id="modes"><button data-m="ruleta" aria-pressed="true">Ruleta de shots</button><button data-m="bj" aria-pressed="false">Blackjack</button><button data-m="sl" aria-pressed="false">Tragamonedas</button><button data-m="cd" aria-pressed="false">Mano del Diablo</button><span id="chips"></span><button class="hbtn" id="mus">Música: no</button><button class="hbtn" id="menuB">Menú</button></nav>
+<nav id="modes"><button data-m="ruleta" aria-pressed="true">Ruleta de shots</button><button data-m="bj" aria-pressed="false">Blackjack</button><button data-m="sl" aria-pressed="false">Tragamonedas</button><button data-m="cd" aria-pressed="false">Mano del Diablo</button><span id="chips"></span><span id="refill" title="Mirra recarga 500 fichas cada 5 horas"></span><button class="hbtn" id="mus">Música: no</button><button class="hbtn" id="menuB">Menú</button></nav>
 <section class="stage" id="stage">
  <div id="say"></div>
  <canvas id="g3" aria-label="Mirra, la diosa del bar, en 3D"></canvas>
@@ -62,7 +62,8 @@
   <div id="cdMain"></div>
   <details><summary>Reglas de Mano del Diablo</summary>
    <p>Mirra pone una meta de puntos. Tienes 4 manos y 3 descartes por ronda. Selecciona hasta 5 cartas y juégalas: la mejor mano de póker que formen da puntos base y multiplicador. Las cartas que forman la mano suman su valor a la base. Puntos = base × multiplicador.</p>
-   <p>Si llegas a la meta, Mirra se toma un shot, ganas fichas y entras a su tienda de pactos, que modifican tus puntos. Si se te acaban las manos, te tomas un shot y empiezas de nuevo sin pactos.</p>
+   <p>Si llegas a la meta, Mirra se toma un shot, ganas fichas y entras a su tienda. Ahí compras pactos (comodines, máximo 5), brindis que suben de nivel un tipo de mano, o cambias las ofertas. También puedes vender tus pactos por la mitad de su precio.</p>
+   <p>Cada 3 rondas Mirra juega como jefa con una regla especial y una meta más alta, pero paga más. Si se te acaban las manos, te tomas un shot y empiezas de nuevo sin pactos ni niveles.</p>
   </details>
  </div>
 </section>

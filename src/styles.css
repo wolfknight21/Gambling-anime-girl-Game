@@ -85,10 +85,10 @@ nav button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);co
 #cdTop strong{color:var(--ink);font-size:18px}
 .bar{height:12px;border-radius:6px;background:#ffffff14;max-width:520px;margin:8px auto 12px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .4s}
-#pactos,#shop{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}
+#pactos,.shop{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}
 .pacto{border:2px solid var(--gold);background:#f2b63018;border-radius:12px;padding:6px 12px;font-weight:800;line-height:1.2;text-align:left;max-width:220px}
 .pacto span{display:block;font-weight:400;font-size:13px;color:var(--soft)}
-#shop .pacto{min-height:44px}#shop .pacto:disabled{opacity:.35;cursor:default}
+.shop .pacto{min-height:44px}.shop .pacto:disabled{opacity:.35;cursor:default}
 button.card{border:3px solid transparent;cursor:pointer;transition:transform .15s;animation:none}
 button.card.sel{transform:translateY(-14px);border-color:var(--gold)}
 #cdHand{gap:6px;margin-top:20px}
@@ -96,6 +96,7 @@ button.card.sel{transform:translateY(-14px);border-color:var(--gold)}
 @media(max-width:600px){.card{width:52px;height:78px;font-size:17px;padding:4px 6px}.card i{font-size:24px}}
 @media(min-width:760px){#say{left:auto;right:18px;top:24px;transform:none;width:min(34%,340px);border-radius:18px 18px 18px 4px}}
 #chips{position:relative}
+#refill{align-self:center;font-size:13px;color:var(--soft)}
 .float{position:absolute;right:0;top:-4px;font-weight:800;pointer-events:none;animation:up 1.1s forwards}
 @keyframes up{to{transform:translateY(-34px);opacity:0}}
 .hbtn{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #ffffff33;background:transparent;font-weight:700;color:var(--soft)}

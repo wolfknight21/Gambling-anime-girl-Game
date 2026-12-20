@@ -32,9 +32,25 @@ $('menuG').addEventListener('click', (e) => {
   $('menu').classList.remove('on'); goMode(b.dataset.m as Mode);
 });
 
+// Recarga gratis: 500 fichas cada 5 horas (se cuenta aunque el juego esté cerrado)
+const REFILL_MS = 5 * 60 * 60 * 1000, REFILL = 500;
+function checkRefill() {
+  const now = Date.now();
+  if (!G.refillAt) G.refillAt = now + REFILL_MS;
+  if (now >= G.refillAt) {
+    G.chips += REFILL; G.refillAt = now + REFILL_MS;
+    say('smug', `Te dejé ${REFILL} fichas en la barra. No te acostumbres.`); sfx.ok();
+    render();
+  }
+  const left = Math.max(0, G.refillAt - now), hh = Math.floor(left / 3600000), mm = Math.ceil((left % 3600000) / 60000);
+  $('refill').textContent = `+${REFILL} en ${hh} h ${mm === 60 ? 59 : mm} min`;
+}
+setInterval(checkRefill, 30000);
+
 // Arranque: recupera la ruleta guardada si la hay
 try { st.S = JSON.parse(localStorage.getItem('brindis-s') || 'null'); } catch {}
 if (!st.S?.shots) newGame(); else st.S.ai = -1;
 if (G.bj && !G.bj.done && val(G.bj.you) >= 21) G.bj.done = 1;
+checkRefill();
 render();
 if (G.mode === 'ruleta' && st.S.turn === 'her' && !st.S.over) herTurn();

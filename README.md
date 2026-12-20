@@ -18,6 +18,10 @@ npm run build    # genera la versión final en dist/
 npm run preview  # sirve dist/ para probarla
 ```
 
+## Jugar en línea
+El juego se publica solo en GitHub Pages cada vez que hay cambios en `main`:
+https://wolfknight21.github.io/Gambling-anime-girl-Game/
+
 ## Estructura
 ```
 index.html            Estructura de la página (bar, paneles, menú)

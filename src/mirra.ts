@@ -131,7 +131,7 @@ drawFace();requestAnimationFrame(frame);
 // Contorno anime: copia de cada malla vista por dentro y empujada a lo largo de sus normales
 const olMat=new T.MeshBasicMaterial({color:0x1a0a1c,side:T.BackSide});
 olMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed = position + normal * 0.014;')};
-new GLTFLoader().load(new URL('./mirra.glb',document.baseURI).href,g=>{
+new GLTFLoader().load(new URL(import.meta.env.VITE_MODEL||'./mirra.glb',document.baseURI).href,g=>{
  const m=g.scene;
  const meshes:any[]=[];m.traverse((o:any)=>{if(o.isMesh)meshes.push(o)});
  meshes.forEach((o:any)=>{

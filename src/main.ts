@@ -32,8 +32,8 @@ $('menuG').addEventListener('click', (e) => {
   $('menu').classList.remove('on'); goMode(b.dataset.m as Mode);
 });
 
-// Recarga gratis: 500 fichas cada 5 horas (se cuenta aunque el juego esté cerrado)
-const REFILL_MS = 5 * 60 * 60 * 1000, REFILL = 500;
+// Recarga gratis: 1500 fichas cada 5 horas (se cuenta aunque el juego esté cerrado)
+const REFILL_MS = 5 * 60 * 60 * 1000, REFILL = 1500;
 function checkRefill() {
   const now = Date.now();
   if (!G.refillAt) G.refillAt = now + REFILL_MS;

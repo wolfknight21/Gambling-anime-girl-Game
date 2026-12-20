@@ -13,8 +13,8 @@ const rim=new T.DirectionalLight(0xff5fa8,.6*Math.PI);rim.position.set(-3,2,-3);
 const gd=new Uint8Array([120,120,120,255,190,190,190,255,235,235,235,255]),grad=new T.DataTexture(gd,3,1,T.RGBAFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
 const toon=(c,o={})=>new T.MeshToonMaterial(Object.assign({color:c,gradientMap:grad},o));
 const gh=new Uint8Array([105,105,105,255,175,175,175,255,240,240,240,255]),gradH=new T.DataTexture(gh,3,1,T.RGBAFormat);gradH.minFilter=gradH.magFilter=T.NearestFilter;gradH.needsUpdate=true;
-const M={skin:new T.MeshBasicMaterial({color:0xffe1d8}),hair:toon(0xff7fbf,{side:T.DoubleSide,gradientMap:gradH}),hairD:toon(0xe0609f,{side:T.DoubleSide,gradientMap:gradH}),hairL:toon(0xffb3d9,{side:T.DoubleSide,gradientMap:gradH}),
- dress:toon(0x2b1a33,{side:T.DoubleSide}),dress2:toon(0x3d2647),white:toon(0xf4eef6,{side:T.DoubleSide}),red:toon(0xd8283f),gold:toon(0xf2b630,{emissive:0x3a2600}),horn:toon(0x5a4470,{emissive:0x140a1c})};
+const M={skin:new T.MeshBasicMaterial({color:0xffe1d8}),hair:toon(0xa070dc,{side:T.DoubleSide,gradientMap:gradH}),hairD:toon(0x7c4fb8,{side:T.DoubleSide,gradientMap:gradH}),hairL:toon(0xcfb2f2,{side:T.DoubleSide,gradientMap:gradH}),
+ dress:toon(0x2b1a33,{side:T.DoubleSide}),dress2:toon(0x3d2647),white:toon(0xf4eef6,{side:T.DoubleSide}),blouse:toon(0x9d97a8,{side:T.DoubleSide}),red:toon(0xd8283f),gold:toon(0xf2b630,{emissive:0x3a2600}),horn:toon(0x5a4470,{emissive:0x140a1c})};
 const ol=new T.MeshBasicMaterial({color:0x1a0a1c,side:T.BackSide});
 function mesh(g:any,m:any,parent:any,pos?:[number,number,number]|null,rot?:[number,number,number]|null,sc?:[number,number,number]|null,outline=true){const o=new T.Mesh(g,m);if(pos)o.position.set(...pos);if(rot)o.rotation.set(...rot);if(sc)o.scale.set(...sc);
  if(outline){const l=new T.Mesh(g,ol);l.scale.setScalar(1.04);o.add(l)}parent.add(o);return o}
@@ -71,8 +71,8 @@ strand(head,[V(0,1.05,.1),V(.05,1.35,.15),V(.3,1.5,.0),V(.4,1.3,-.1)],.06,.01,M.
 let F:Face={eyes:'open',mouth:'smile',blush:.35,green:0},blink=0;
 function ell(x:number,y:number,rx:number,ry:number,c:any){fx.fillStyle=c;fx.beginPath();fx.ellipse(x,y,rx,ry,0,0,Math.PI*2);fx.fill()}
 function line(c:string,w:number,f:()=>void){fx.strokeStyle=c;fx.lineWidth=w;fx.lineCap='round';fx.lineJoin='round';fx.beginPath();f();fx.stroke()}
-function iris(x:number,y:number,rx:number,ry:number){const g=fx.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,'#8a4a08');g.addColorStop(.45,'#e59b17');g.addColorStop(1,'#ffe27a');ell(x,y,rx,ry,g);
- line('#5a2a04',4,()=>fx.ellipse(x,y,rx,ry,0,0,Math.PI*2))}
+function iris(x:number,y:number,rx:number,ry:number){const g=fx.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,'#5a0a22');g.addColorStop(.45,'#d0284e');g.addColorStop(1,'#ff9fb6');ell(x,y,rx,ry,g);
+ line('#3a0614',4,()=>fx.ellipse(x,y,rx,ry,0,0,Math.PI*2))}
 function drawFace(){
  fx.clearRect(0,0,768,512);const E=[262,506],ey=262,ink='#2a1230',eyes=blink&&F.eyes==='open'?'closed':F.eyes;
  if(F.green){fx.globalAlpha=F.green!;ell(384,330,240,120,'#8fd17a');fx.globalAlpha=1}
@@ -128,6 +128,15 @@ function frame(now:number){
 drawFace();requestAnimationFrame(frame);
 
 // ---------- modelo de Blender ----------
+// Cabello púrpura con puntas más claras: color por vértice según la altura
+const HAIR:Record<string,number>={hair:0xa070dc,hairD:0x7c4fb8,hairL:0xcfb2f2},TIP=new T.Color(0xf3e6ff);
+const hairMats:Record<number,any>={};
+function tipColors(o:any,base:number){
+ const g=o.geometry,p=g.attributes.position,c=new Float32Array(p.count*3),b=new T.Color(base),k=new T.Color();
+ for(let i=0;i<p.count;i++){const t=Math.min(1,Math.max(0,(-.6-p.getY(i))/2.4))**1.6;k.copy(b).lerp(TIP,t);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}
+ g.setAttribute('color',new T.BufferAttribute(c,3));
+ o.material=hairMats[0]??=toon(0xffffff,{side:T.DoubleSide,gradientMap:gradH,vertexColors:true});
+}
 // Contorno anime: copia de cada malla vista por dentro y empujada a lo largo de sus normales
 const olMat=new T.MeshBasicMaterial({color:0x1a0a1c,side:T.BackSide});
 olMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed = position + normal * 0.014;')};
@@ -137,6 +146,7 @@ new GLTFLoader().load(new URL(import.meta.env.VITE_MODEL||'./mirra.glb',document
  meshes.forEach((o:any)=>{
   const name=(o.material?.name||'').replace(/\.\d+$/,'');
   o.material=(M as any)[name]||M.dress;
+  if(name.startsWith('hair'))tipColors(o,HAIR[name]);
   if(name!=='skin'||!/Head/.test(o.name)){const l=new T.Mesh(o.geometry,olMat);o.add(l)}
  });
  const H=m.getObjectByName('Head'),A=m.getObjectByName('ArmR'),AL=m.getObjectByName('ArmL'),Lk=m.getObjectByName('Locks');

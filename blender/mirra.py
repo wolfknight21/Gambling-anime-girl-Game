@@ -22,7 +22,7 @@ scene = bpy.context.scene
 col = scene.collection
 
 COLORS = {
-    'skin': (1.0, 0.86, 0.82), 'hair': (1.0, 0.5, 0.75), 'hairD': (0.88, 0.38, 0.62), 'hairL': (1.0, 0.7, 0.85),
+    'skin': (1.0, 0.86, 0.82), 'hair': (0.6, 0.38, 0.85), 'hairD': (0.46, 0.27, 0.7), 'hairL': (0.8, 0.64, 0.96), 'blouse': (0.6, 0.58, 0.64),
     'dress': (0.17, 0.10, 0.2), 'dress2': (0.24, 0.15, 0.28), 'white': (0.96, 0.93, 0.96), 'red': (0.85, 0.16, 0.25),
     'gold': (0.95, 0.71, 0.19), 'horn': (0.35, 0.27, 0.44),
 }
@@ -134,7 +134,10 @@ root = empty('Mirra', (0, 0, 0))
 # ---------- torso (Skin) ----------
 P = [B(0, -.1, 0), B(0, .3, 0), B(0, .72, .02), B(0, 1.0, 0), B(0, 1.32, 0)]
 R = [(.42, .32), (.3, .24), (.5, .32), (.2, .18), (.15, .15)]
-torso = skin_obj('Body', P, R, [(0, 1), (1, 2), (2, 3), (3, 4)], lambda c: 'skin' if c.z > 1.02 else 'dress', root)
+torso = skin_obj('Body', P, R, [(0, 1), (1, 2), (2, 3), (3, 4)], lambda c: 'skin' if c.z > 1.02 else 'blouse' if c.z > .52 else 'dress', root)
+# cordones del corsé en zigzag
+zz = [(((-1) ** k) * .09, .5 - k * .055, .3 + .02 * math.sin(k)) for k in range(8)]
+strand('Laces', zz, .016, .016, 'white', root)
 
 # ---------- falda con pliegues ----------
 bm = bmesh.new()
@@ -142,8 +145,8 @@ RING, SEG = 14, 72
 rings = []
 for k in range(RING + 1):
     t = k / RING
-    y = .22 - t * 1.95
-    r = .44 + (1.32 - .44) * (1 - (1 - t) ** 1.6)
+    y = .22 - t * 1.25
+    r = .44 + (1.15 - .44) * (1 - (1 - t) ** 1.6)
     ring = []
     for j in range(SEG):
         a = j / SEG * math.tau
@@ -158,9 +161,9 @@ for k in range(RING):
 skirt = mesh_obj('Skirt', bm, ['dress'], root, subsurf=1)
 # volante blanco
 bm = bmesh.new()
-bmesh.ops.create_cone(bm, cap_ends=False, segments=72, radius1=1.36, radius2=1.3, depth=.12)
+bmesh.ops.create_cone(bm, cap_ends=False, segments=72, radius1=1.2, radius2=1.14, depth=.12)
 for v in bm.verts:
-    v.co = Vector((v.co.x, v.co.y * .92, v.co.z - 1.72))
+    v.co = Vector((v.co.x, v.co.y * .92, v.co.z - 1.02))
 mesh_obj('Frill', bm, ['white'], root, subsurf=1)
 
 # cinturón y broche
@@ -169,6 +172,9 @@ bmesh.ops.create_cone(bm, cap_ends=False, segments=48, radius1=.47, radius2=.45,
 for v in bm.verts:
     v.co = Vector((v.co.x, v.co.y * .85, v.co.z + .12))
 mesh_obj('Belt', bm, ['dress2'], root, subsurf=1)
+for sd in (-1, 1):  # piernas con medias oscuras
+    skin_obj('Leg', [B(sd * .25, -.8, 0), B(sd * .24, -1.6, 0), B(sd * .22, -2.4, .02)], [(.17, .17), (.13, .13), (.11, .12)],
+             [(0, 1), (1, 2)], lambda c: 'dress', root, sub=1)
 mesh_obj('Brooch', uv_sphere(.07, 20, 10, (1, .5, 1)), ['gold'], root, loc=B(0, .13, .4), subsurf=1)
 mesh_obj('BroochGem', uv_sphere(.04, 16, 8), ['red'], root, loc=B(0, .13, .44), subsurf=1)
 
@@ -191,7 +197,7 @@ for sd, nm in ((-1, 'ArmL'), (1, 'ArmR')):
     arm = empty(nm, B(sd * .64, .9, 0), root)
     pts = [B(0, 0, 0), B(0, -.18, 0), B(0, -.5, 0), B(0, -.86, 0), B(0, -.96, 0)]
     rad = [(.17, .17), (.21, .2), (.13, .13), (.12, .12), (.17, .17)]
-    skin_obj(nm + 'Sleeve', pts, rad, [(0, 1), (1, 2), (2, 3), (3, 4)], lambda c: 'white' if c.z < -.84 else 'dress', arm, sub=2)
+    skin_obj(nm + 'Sleeve', pts, rad, [(0, 1), (1, 2), (2, 3), (3, 4)], lambda c: 'white' if c.z < -.84 else 'blouse', arm, sub=2)
     mesh_obj(nm + 'Hand', uv_sphere(.11, 20, 12, (.9, .7, 1.2)), ['skin'], arm, loc=B(0, -1.06, .02), subsurf=1)
 
 # ---------- cabeza ----------
@@ -227,19 +233,35 @@ for i, x in enumerate([-.8, -.6, -.4, -.2, 0, .2, .4, .6, .8]):
 # mechones largos (cada uno es un objeto para que se mezan en el juego)
 locks = empty('Locks', (0, 0, 0), head)
 n = 0
-for i in range(30):
-    a = math.pi * (.26 + 1.48 * i / 29)
+def wavy(name, a, ln, r0, flare, phase, mat, parent, z0=0):
+    """Mechón ondulado: baja desde la cabeza abriéndose hacia afuera y ondulando a los lados."""
     sx, sz = math.cos(a), -math.sin(a)
-    if sz > .3:
+    tx, tz = -sz, sx  # dirección tangente alrededor de la cabeza
+    pts = []
+    for k in range(9):
+        t = k / 8
+        y = .8 - t * (ln + .8)
+        rad = .7 + (1.15 - .7) * min(1, t * 3) + flare * t ** 1.3
+        wv = .13 * math.sin(t * 7 + phase) * t
+        pts.append((sx * rad + tx * wv, y, sz * rad + tz * wv + z0 - .1 * t))
+    pts[-1] = (pts[-1][0] + sx * .15, pts[-1][1] + .12, pts[-1][2] + sz * .15)  # punta que se curva hacia afuera
+    return strand(name, pts, r0, .03, mat, parent)
+
+n = 0
+for i in range(40):
+    a = math.pi * (.22 + 1.56 * i / 39)
+    if -math.sin(a) > .3:
         continue
-    ln = 2.95 + math.sin(i * 1.7) * .25
-    w = 1 + .06 * math.sin(i * 2.3)
-    strand('Lock%d' % n, [(sx * .7, .78, sz * .7), (sx * 1.1 * w, .1, sz * 1.1 * w), (sx * 1.18 * w, -.7, sz * 1.14 - .05),
-                          (sx * 1.22 * w, -1.6, sz * 1.1 - .1), (sx * 1.12, -ln, sz * .98 - .15)],
-           .3, .035, 'hairD' if i % 3 == 0 else 'hair', locks)
+    wavy('Lock%d' % n, a, 2.8 + math.sin(i * 1.7) * .3, .34, .32, i * 1.3, 'hairD' if i % 3 == 0 else 'hair', locks)
+    n += 1
+for i in range(14):  # capa corta para dar volumen
+    a = math.pi * (.3 + 1.4 * i / 13)
+    if -math.sin(a) > .2:
+        continue
+    wavy('Lock%d' % n, a, 1.5 + math.sin(i) * .2, .4, .35, i * 2.1, 'hair', locks)
     n += 1
 for sd in (-1, 1):  # mechones delanteros sobre los hombros
-    strand('Side%d' % (sd > 0), [(sd * .82, .45, .35), (sd * 1.04, -.2, .48), (sd * 1.02, -1.0, .58), (sd * .9, -1.85, .52)], .21, .03, 'hair', locks)
+    wavy('Side%d' % (sd > 0), math.pi / 2 - sd * math.pi / 2 + sd * .25, 2.0, .22, .0, sd * 1.5, 'hair', locks, z0=.25)
 strand('Ahoge', [(0, 1.05, .1), (.05, 1.38, .15), (.32, 1.52, 0), (.42, 1.3, -.1)], .06, .012, 'hair', head)
 
 # cuernos curvos

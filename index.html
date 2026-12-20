@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brindis Maldito</title>
+<meta name="claude:search" content="Juego de navegador en 3D con ruleta de shots, blackjack, tragamonedas y un juego de manos de póker con pactos tipo comodín contra Mirra, una diosa demonio de cabello rosa en un bar gótico con luces neón. Cada derrota se paga con un shot. Estilo anime oscuro, rosa y dorado, con menú de inicio y música.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><h1>Brindis Maldito</h1><p>Ruleta de shots contra Mirra · <span id="rec"></span></p></header>
+<nav id="modes"><button data-m="ruleta" aria-pressed="true">Ruleta de shots</button><button data-m="bj" aria-pressed="false">Blackjack</button><button data-m="sl" aria-pressed="false">Tragamonedas</button><button data-m="cd" aria-pressed="false">Mano del Diablo</button><span id="chips"></span><button class="hbtn" id="mus">Música: no</button><button class="hbtn" id="menuB">Menú</button></nav>
+<section class="stage" id="stage">
+ <div id="say"></div>
+ <canvas id="g3" aria-label="Mirra, la diosa del bar, en 3D"></canvas>
+ <div class="hp" id="hpHer"></div>
+ <div class="hp" id="hpYou"></div>
+</section>
+<section class="table">
+ <div class="wrap panel" id="p-ruleta">
+  <p id="turn"></p>
+  <div id="info"></div>
+  <div id="shots"></div>
+  <div class="acts">
+   <button class="big" id="me" disabled>Me lo tomo</button>
+   <button class="big" id="you" disabled>Para ti, Mirra</button>
+  </div>
+  <div class="items" id="items"></div>
+  <ul id="log"></ul>
+  <details><summary>Cómo se juega</summary>
+   <p>En la charola hay varios shots y algunos están malditos. Solo sabes cuántos quedan de cada tipo. En tu turno eliges un shot y decides quién se lo toma.</p>
+   <p>Si te tomas uno limpio, conservas el turno. Si se lo das a ella y está limpio, pierdes el turno. Un shot maldito le quita 1 de aguante a quien se lo toma. Quien se queda sin aguante pierde.</p>
+   <p>Cada ronda ambos reciben 2 objetos. Olfatear te revela un shot, Agua te devuelve 1 de aguante, Chile hace que el próximo shot maldito que tome tu rival le quite 2, y Hielo le hace perder su próximo turno.</p>
+  </details>
+ </div>
+ <div class="wrap panel" id="p-bj" hidden>
+  <p class="lbl">Mirra <strong id="bjHv"></strong></p>
+  <div class="hand" id="bjH"></div>
+  <div class="hand" id="bjY"></div>
+  <p class="lbl">Tú <strong id="bjYv"></strong></p>
+  <div class="bets" id="bjBets"></div>
+  <div class="acts" id="bjActs"></div>
+  <details><summary>Reglas del blackjack</summary>
+   <p>Acércate a 21 sin pasarte. Mirra reparte y pide carta hasta llegar a 17. Blackjack natural paga 3 a 2. Doblar duplica la apuesta y te da una sola carta más.</p>
+   <p>Cada mano que pierdes te tomas un shot y subes 1 de mareo. Cada mano que ganas se lo toma ella. Quien llegue a 5 de mareo se desmaya: si es ella, te llevas 150 fichas; si eres tú, pierdes la mitad de tus fichas.</p>
+  </details>
+ </div>
+ <div class="wrap panel" id="p-sl" hidden>
+  <div class="reels" id="reels"></div>
+  <div class="bets" id="slBets"></div>
+  <div class="acts"><button class="big" id="spin" style="background:var(--gold);color:#2a1a00">Girar</button></div>
+  <div class="pay" id="pay"></div>
+  <details><summary>Reglas de la tragamonedas</summary>
+   <p>Tres iguales pagan según la tabla. Dos iguales devuelven 2 veces la apuesta. Tres shots hacen que Mirra se tome dos. Cada calavera que salga sin premio te cuesta un shot de mareo.</p>
+  </details>
+ </div>
+ <div class="wrap panel" id="p-cd" hidden>
+  <div id="cdTop"></div>
+  <div class="bar"><i id="cdBar"></i></div>
+  <div id="pactos"></div>
+  <div id="cdMain"></div>
+  <details><summary>Reglas de Mano del Diablo</summary>
+   <p>Mirra pone una meta de puntos. Tienes 4 manos y 3 descartes por ronda. Selecciona hasta 5 cartas y juégalas: la mejor mano de póker que formen da puntos base y multiplicador. Las cartas que forman la mano suman su valor a la base. Puntos = base × multiplicador.</p>
+   <p>Si llegas a la meta, Mirra se toma un shot, ganas fichas y entras a su tienda de pactos, que modifican tus puntos. Si se te acaban las manos, te tomas un shot y empiezas de nuevo sin pactos.</p>
+  </details>
+ </div>
+</section>
+<div id="menu" class="on"><div>
+ <h2>Brindis Maldito</h2>
+ <p>Mirra, la diosa del bar, te reta a beber, apostar y jugar cartas. Cada derrota se paga con un shot.</p>
+ <div class="grid" id="menuG">
+  <button data-m="ruleta">Ruleta de shots<span>¿Quién se lo toma?</span></button>
+  <button data-m="bj">Blackjack<span>Llega a 21 sin pasarte</span></button>
+  <button data-m="sl">Tragamonedas<span>Tres iguales y ganas</span></button>
+  <button data-m="cd">Mano del Diablo<span>Póker con pactos</span></button>
+ </div>
+ <button class="hbtn" id="menuMus">Entrar con música</button>
+</div></div>
+<div id="end"><div><h2 id="endT"></h2><p id="endP"></p><button class="big" id="again" style="background:var(--pink);color:#2a0f1f">Revancha</button><button class="big" id="ok" style="background:var(--gold);color:#2a1a00" hidden>Seguir</button></div></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
